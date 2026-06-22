@@ -12,9 +12,9 @@
 #include <cuda/memory_resource>
 
 #include <cstddef>
-#include <map>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace RMM_NAMESPACE {
@@ -85,7 +85,7 @@ class binning_memory_resource_impl {
 
   cuda::mr::any_resource<cuda::mr::device_accessible> upstream_mr_;
   std::vector<std::unique_ptr<fixed_size_memory_resource>> owned_bin_resources_;
-  std::map<std::size_t, device_async_resource_ref> resource_bins_;
+  std::vector<std::pair<std::size_t, device_async_resource_ref>> resource_bins_;
 };
 
 }  // namespace detail

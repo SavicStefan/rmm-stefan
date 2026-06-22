@@ -8,11 +8,12 @@
 
 #include <cuda_runtime_api.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
-#include <map>
 #include <memory>
 #include <optional>
+#include <utility>
 
 namespace RMM_NAMESPACE {
 namespace mr {
@@ -46,18 +47,30 @@ void binning_memory_resource_impl::add_bin(std::size_t allocation_size,
 {
   allocation_size = align_up(allocation_size, rmm::CUDA_ALLOCATION_ALIGNMENT);
 
+  auto const iter = std::lower_bound(
+    resource_bins_.begin(),
+    resource_bins_.end(),
+    allocation_size,
+    [](auto const& bin, std::size_t size) { return bin.first < size; });
+
+  if (iter != resource_bins_.end() && iter->first == allocation_size) { return; }
+
   if (bin_resource.has_value()) {
-    resource_bins_.insert({allocation_size, bin_resource.value()});
-  } else if (resource_bins_.count(allocation_size) == 0) {
+    resource_bins_.insert(iter, {allocation_size, bin_resource.value()});
+  } else {
     owned_bin_resources_.push_back(
       std::make_unique<fixed_size_memory_resource>(upstream_mr_, allocation_size));
-    resource_bins_.insert({allocation_size, *owned_bin_resources_.back()});
+    resource_bins_.insert(iter, {allocation_size, *owned_bin_resources_.back()});
   }
 }
 
 device_async_resource_ref binning_memory_resource_impl::get_resource_ref(std::size_t bytes)
 {
-  auto iter = resource_bins_.lower_bound(bytes);
+  auto const iter = std::lower_bound(
+    resource_bins_.cbegin(),
+    resource_bins_.cend(),
+    bytes,
+    [](auto const& bin, std::size_t size) { return bin.first < size; });
   return (iter != resource_bins_.cend()) ? iter->second : get_upstream_resource();
 }
 
