@@ -77,5 +77,9 @@ ConfigureBench(CUDA_STREAM_POOL_BENCH cuda_stream_pool/cuda_stream_pool_bench.cp
 ConfigureBench(MULTI_STREAM_ALLOCATIONS_BENCH
                multi_stream_allocations/multi_stream_allocations_bench.cu)
 
+# binning memory resource lookup benchmark
+ConfigureBench(BINNING_MEMORY_RESOURCE_BENCH
+               binning_memory_resource/binning_memory_resource_bench.cpp)
+
 # async priming benchmark
 ConfigureBench(ASYNC_PRIMING_BENCH async_priming/async_priming_bench.cpp)
